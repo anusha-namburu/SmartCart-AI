@@ -116,3 +116,121 @@ const KEYWORD_TO_SUBGROUPS: Array<{
     keywords: ["broccoli", "greens", "gym", "meal prep", "keto", "salad"],
     subGroups: ["broccoli_pack"],
     qty: 1,
+    reason: "High-fiber meal-prep veggie",
+  },
+  {
+    keywords: ["banana", "bananas", "fruit", "breakfast", "gym", "smoothie"],
+    subGroups: ["bananas_pack"],
+    qty: 1,
+    reason: "Quick pre-workout potassium",
+  },
+  {
+    keywords: ["apple", "apples", "fruit", "family", "snack", "weekly"],
+    subGroups: ["apples_pack"],
+    qty: 1,
+    reason: "Fresh fruit snack",
+  },
+  {
+    keywords: ["avocado", "keto", "salad", "healthy"],
+    subGroups: ["avocado_pack"],
+    qty: 1,
+    reason: "Healthy fats for salads & toast",
+  },
+  {
+    keywords: ["olive", "oil", "pantry", "restock", "keto", "salad", "pasta"],
+    subGroups: ["olive_oil"],
+    qty: 1,
+    reason: "Heart-healthy cooking & dressing oil",
+  },
+  {
+    keywords: ["ghee", "pantry", "restock", "family", "weekly"],
+    subGroups: ["ghee_pack"],
+    qty: 1,
+    reason: "Traditional cooking fat",
+  },
+  {
+    keywords: ["peanut", "peanut butter", "gym", "breakfast", "protein", "snack"],
+    subGroups: ["peanut_butter"],
+    qty: 1,
+    reason: "Calorie & protein dense spread",
+  },
+  {
+    keywords: ["almond", "almonds", "nuts", "snack", "gym", "keto", "breakfast"],
+    subGroups: ["almonds_pack"],
+    qty: 1,
+    reason: "Healthy protein & crunch",
+  },
+  {
+    keywords: ["coffee", "brew", "morning", "breakfast", "pantry"],
+    subGroups: ["coffee_pack"],
+    qty: 1,
+    reason: "Morning coffee restock",
+  },
+  {
+    keywords: ["tea", "chai", "breakfast", "family", "pantry", "restock"],
+    subGroups: ["tea_pack"],
+    qty: 1,
+    reason: "Daily tea pantry staple",
+  },
+  {
+    keywords: ["honey", "breakfast", "pantry", "oats"],
+    subGroups: ["honey_pack"],
+    qty: 1,
+    reason: "Natural breakfast sweetener",
+  },
+  {
+    keywords: ["protein bar", "snack", "gym", "meal prep"],
+    subGroups: ["protein_snack"],
+    qty: 1,
+    reason: "Convenient 20g protein snack",
+  },
+  {
+    keywords: ["cheese", "cheddar", "keto", "pasta", "breakfast"],
+    subGroups: ["cheese_pack"],
+    qty: 1,
+    reason: "High-protein dairy topper",
+  },
+];
+
+function extractBudget(prompt: string): number {
+  const match = prompt.match(
+    /(?:₹|rs\.?|inr|under|below|budget|max)\s*[^\d\s]{0,3}\s*([\d,]+)/i
+  );
+  if (match && match[1]) {
+    const parsed = parseInt(match[1].replace(/,/g, ""), 10);
+    if (!Number.isNaN(parsed) && parsed >= 200 && parsed <= 50000) {
+      return parsed;
+    }
+  }
+  const fallbackNum = prompt.match(/\b(\d[\d,]{2,5})\b/);
+  if (fallbackNum && fallbackNum[1]) {
+    const parsed = parseInt(fallbackNum[1].replace(/,/g, ""), 10);
+    if (parsed >= 300 && parsed <= 25000) return parsed;
+  }
+  return 2500;
+}
+
+function extractDietaryFilters(prompt: string): DietaryFilter[] {
+  const lower = prompt.toLowerCase();
+  const filters: DietaryFilter[] = [];
+  if (/\b(vegan|plant[- ]based)\b/.test(lower)) {
+    filters.push("Vegan");
+    filters.push("Vegetarian Only");
+  } else if (/\b(vegetarian|veg|meatless)\b/.test(lower)) {
+    filters.push("Vegetarian Only");
+  }
+  if (/\b(high[- ]protein|protein|gym|workout|muscle|bodybuilding)\b/.test(lower)) {
+    filters.push("High Protein");
+  }
+  if (/\b(organic|clean|farm[- ]fresh)\b/.test(lower)) {
+    filters.push("Organic Preferred");
+  }
+  if (/\b(gluten[- ]free|celiac)\b/.test(lower)) {
+    filters.push("Gluten-Free");
+  }
+  return Array.from(new Set(filters));
+}
+
+export function parsePromptWithLocalNLP(
+  prompt: string,
+  catalog: ProductDTO[],
