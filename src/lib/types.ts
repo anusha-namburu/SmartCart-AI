@@ -60,3 +60,66 @@ export interface ProductDTO {
 
 export interface CartItemInput {
   productId: string;
+  quantity: number;
+}
+
+export interface CartSwapDiff {
+  fromProductId: string;
+  fromName: string;
+  fromBrand: string;
+  fromBrandTier: string;
+  fromPrice: number;
+  toProductId: string;
+  toName: string;
+  toBrand: string;
+  toBrandTier: string;
+  toPrice: number;
+  quantity: number;
+  savedAmount: number;
+  reason: string;
+}
+
+export interface OptimizationResult {
+  optimizedItems: CartItemInput[];
+  swaps: CartSwapDiff[];
+  trimmedItems: Array<{
+    productId: string;
+    name: string;
+    oldQty: number;
+    newQty: number;
+    savedAmount: number;
+    reason: string;
+  }>;
+  originalTotal: number;
+  optimizedTotal: number;
+  totalSaved: number;
+  withinBudget: boolean;
+  budget: number;
+  notes: string[];
+}
+
+export interface StoreMissingItemAlert {
+  productId: string;
+  productName: string;
+  quantity: number;
+  replacement: {
+    productId: string;
+    name: string;
+    brand: string;
+    brandTier: string;
+    packageSize: string;
+    price: number;
+    priceDiff: number;
+  } | null;
+}
+
+export interface StoreComparisonCard {
+  store: StoreDTO;
+  itemsSubtotal: number;
+  deliveryFee: number;
+  freeDeliveryRemaining: number;
+  totalWithDelivery: number;
+  mrpTotal: number;
+  totalSavingsVsMrp: number;
+  availableCount: number;
+  totalRequestedCount: number;
