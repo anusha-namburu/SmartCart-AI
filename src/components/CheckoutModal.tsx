@@ -95,3 +95,100 @@ export function CheckoutModal({
                     ? "Smart Split-Cart"
                     : selectedStoreCard.store.name}
                 </strong>
+                . You saved{" "}
+                <strong className="font-mono text-emerald-600 dark:text-emerald-400">
+                  {formatINR(totalSavingsAchieved)}
+                </strong>
+                !
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmed(false);
+                  onClose();
+                }}
+                className="mt-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600 dark:bg-emerald-600"
+              >
+                Back to SmartCart
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Savings Hero */}
+              <div className="rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 dark:border-emerald-900/60 dark:from-emerald-950/40 dark:to-teal-950/30">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Total SmartCart Savings Achieved
+                </p>
+                <p className="mt-1 font-mono text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                  {formatINR(totalSavingsAchieved)}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-3 text-xs text-emerald-800/80 dark:text-emerald-300/80">
+                  <span>MRP Discounts: {formatINR(mrpSavings)}</span>
+                  {optimizationSavings > 0 && (
+                    <span>• Budget Swaps: {formatINR(optimizationSavings)}</span>
+                  )}
+                  {splitExtra > 0 && (
+                    <span>• Split-Cart Gain: {formatINR(splitExtra)}</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Fulfillment Strategy */}
+              <div className="space-y-2 rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Fulfillment Mode
+                  </span>
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {isSplit
+                      ? `Smart Split-Cart (${comparison.splitCart.storeBreakdowns.length} stores)`
+                      : selectedStoreCard.store.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Items Subtotal
+                  </span>
+                  <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                    {formatINR(itemsSubtotal)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Delivery Fee
+                  </span>
+                  <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    {deliveryFee === 0 ? "FREE" : formatINR(deliveryFee)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-base font-bold dark:border-slate-800">
+                  <span className="text-slate-900 dark:text-white">
+                    Payable Total
+                  </span>
+                  <span className="font-mono text-slate-900 dark:text-white">
+                    {formatINR(finalTotal)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                <span>
+                  Simulated checkout — no real payment is processed.
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setConfirmed(true)}
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              >
+                Place Simulated Order • {formatINR(finalTotal)}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
