@@ -113,3 +113,118 @@ export function StoreComparisonPanel({
                         <span>
                           {card.availableCount}/{card.totalRequestedCount} in stock
                         </span>
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="font-mono text-base font-extrabold text-slate-900 dark:text-white">
+                        {formatINR(card.totalWithDelivery)}
+                      </p>
+                      <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        {card.deliveryFee === 0 ? (
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                            Free Delivery
+                          </span>
+                        ) : (
+                          `+${formatINR(card.deliveryFee)} delivery`
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Subtotal + MRP savings */}
+                  <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/70 pt-2 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <span>
+                      Items:{" "}
+                      <strong className="font-mono text-slate-700 dark:text-slate-200">
+                        {formatINR(card.itemsSubtotal)}
+                      </strong>
+                    </span>
+                    {card.totalSavingsVsMrp > 0 && (
+                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                        Save {formatINR(card.totalSavingsVsMrp)} vs MRP
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Missing / Out-of-stock Alerts */}
+                  {card.missingItems.length > 0 && (
+                    <div
+                      className="mt-2.5 space-y-1.5 rounded-lg border border-amber-200 bg-amber-50/80 p-2.5 dark:border-amber-900/60 dark:bg-amber-950/30"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {card.missingItems.map((miss) => (
+                        <div
+                          key={miss.productId}
+                          className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                        >
+                          <div className="flex items-center gap-1.5 text-amber-900 dark:text-amber-300">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                            <span>
+                              <strong>{miss.productName}</strong> out of stock
+                            </span>
+                          </div>
+                          {miss.replacement && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onReplaceMissingItem(
+                                  miss.productId,
+                                  miss.replacement!.productId
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-1 text-[10px] font-semibold text-white transition hover:bg-amber-700"
+                            >
+                              <RefreshCw className="h-2.5 w-2.5" />
+                              Use {miss.replacement.brand} (
+                              {formatINR(miss.replacement.price)})
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Smart Split-Cart Card */}
+            <div
+              onClick={() => onSelectStrategy("split-cart")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectStrategy("split-cart");
+                }
+              }}
+              className={cn(
+                "cursor-pointer rounded-xl border p-3.5 transition",
+                selectedStrategy === "split-cart"
+                  ? "border-indigo-500 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/30"
+                  : "border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/30 hover:border-indigo-300 dark:border-slate-800 dark:from-slate-900 dark:to-indigo-950/20"
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      Smart Split-Cart
+                    </h3>
+                    {comparison.splitCart.extraSavingsVsBestSingle > 0 && (
+                      <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                        Save +{formatINR(comparison.splitCart.extraSavingsVsBestSingle)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Cherry-picks lowest price per item across{" "}
+                    {comparison.splitCart.storeBreakdowns.length} stores
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="font-mono text-base font-extrabold text-indigo-700 dark:text-indigo-300">
+                    {formatINR(comparison.splitCart.total)}
