@@ -483,3 +483,211 @@ export function compareStoresForCart(
     };
   });
 
+  const splitItemsSubtotal = allocations.reduce((s, a) => s + a.lineTotal, 0);
+  const splitDeliveryFees = splitBreakdowns.reduce(
+    (s, b) => s + b.deliveryFee,
+    0
+  );
+  const splitTotal = splitItemsSubtotal + splitDeliveryFees;
+  const bestSingleStoreTotal = bestSingleCard ? bestSingleCard.totalWithDelivery : 0;
+  const extraSavingsVsBestSingle =
+    bestSingleCard ? bestSingleStoreTotal - splitTotal : 0;
+
+  return {
+    stores: cards,
+    bestSingleStoreSlug: bestSingleCard ? bestSingleCard.store.slug : null,
+    bestSingleStoreTotal,
+    splitCart: {
+      itemsSubtotal: splitItemsSubtotal,
+      deliveryFees: splitDeliveryFees,
+      total: splitTotal,
+      extraSavingsVsBestSingle,
+      allocations,
+      storeBreakdowns: splitBreakdowns,
+    },
+  };
+}
+
+export function getSubstitutionsForProduct(
+  productId: string,
+  catalog: ProductDTO[],
+  dietaryFilters: DietaryFilter[] = []
+): SubstitutionOption[] {
+  const current = catalog.find((p) => p.id === productId);
+  if (!current) return [];
+
+  const hardFilters = dietaryFilters.filter((f) => f !== "Organic Preferred");
+  const currentUnitPrice = getBestUnitPrice(current);
+
+  const sameGroup = catalog.filter(
+    (p) =>
+      p.id !== current.id &&
+      p.substitutionGroup === current.substitutionGroup &&
+      matchesDietaryFilters(p, hardFilters)
+  );
+
+  const pool =
+    sameGroup.length > 0
+      ? sameGroup
+      : catalog
+          .filter(
+            (p) =>
+              p.id !== current.id &&
+              p.category === current.category &&
+              matchesDietaryFilters(p, hardFilters)
+          )
+          .slice(0, 4);
+
+  const options: SubstitutionOption[] = pool.map((cand) => {
+    const priceDiff = cand.bestPrice - current.bestPrice;
+    const candUnitPrice = getBestUnitPrice(cand);
+    const unitPriceDiffPercent =
+      currentUnitPrice > 0
+        ? Math.round(((candUnitPrice - currentUnitPrice) / currentUnitPrice) * 100)
+        : 0;
+
+    let badge: SubstitutionOption["badge"] = "Smart Alternative";
+    let reason = `Alternative in ${cand.category}`;
+
+    if (
+      cand.packageValue > current.packageValue &&
+      unitPriceDiffPercent < -5
+    ) {
+      badge = "Bulk Value Pack";
+      reason = `${Math.abs(unitPriceDiffPercent)}% lower unit cost with ${cand.packageSize} pack`;
+    } else if (priceDiff < 0 && cand.brandTier === "Store Value") {
+      badge = "Cheaper Store Brand";
+      reason = `Save ₹${Math.abs(priceDiff)} with ${cand.brand}`;
+    } else if (
+      cand.isHealthyChoice ||
+      cand.brandTier === "Premium / Organic" ||
+      cand.dietaryTags.includes("High-Protein")
+    ) {
+      badge = "Healthier Option";
+      reason = cand.nutritionHighlight ?? `${cand.brandTier} nutritional upgrade`;
+    } else if (priceDiff < 0) {
+      badge = "Cheaper Store Brand";
+      reason = `Save ₹${Math.abs(priceDiff)} per pack`;
+    }
+
+    return {
+      product: cand,
+      badge,
+      priceDiff,
+      unitPriceDiffPercent,
+      reason,
+    };
+  });
+
+  // Sort: cheapest savings first, then bulk value, then healthier option
+  return options
+    .sort((a, b) => {
+      if (a.priceDiff < 0 && b.priceDiff >= 0) return -1;
+      if (a.priceDiff >= 0 && b.priceDiff < 0) return 1;
+      return a.unitPriceDiffPercent - b.unitPriceDiffPercent;
+    })
+    .slice(0, 4);
+}
+
+const PAIRING_MAP: Record<string, Array<{ group: string; reason: string }>> = {
+  pasta: [
+    { group: "olive_oil", reason: "Essential for tossing pasta" },
+    { group: "cheese_pack", reason: "Pairs with Penne & Sauces" },
+    { group: "pasta_sauce", reason: "Quick pasta dinner pairing" },
+  ],
+  oats: [
+    { group: "almond_milk", reason: "Creamy low-cal oats base" },
+    { group: "honey_pack", reason: "Natural sweetener for oats" },
+    { group: "peanut_butter", reason: "Boosts breakfast protein" },
+    { group: "bananas_pack", reason: "Classic oats & smoothie topping" },
+    { group: "almonds_pack", reason: "Crunchy healthy fats topper" },
+  ],
+  eggs: [
+    { group: "bread_loaf", reason: "Complete morning toast & eggs" },
+    { group: "butter_pack", reason: "For fluffy scrambled eggs" },
+    { group: "avocado_pack", reason: "Avocado toast protein combo" },
+  ],
+  curry: [
+    { group: "rice_basmati", reason: "Classic dal & curry staple" },
+    { group: "tomatoes_pack", reason: "Fresh base for curries" },
+    { group: "onions_pack", reason: "Everyday Indian masala base" },
+    { group: "ghee_pack", reason: "Rich tadka & roti pairing" },
+  ],
+  salad: [
+    { group: "olive_oil", reason: "Cold-pressed salad dressing" },
+    { group: "avocado_pack", reason: "Creamy fiber-rich bowl topper" },
+    { group: "spinach_pack", reason: "Iron-rich leafy greens base" },
+  ],
+  breakfast: [
+    { group: "coffee_pack", reason: "Morning brew pairing" },
+    { group: "yogurt_pack", reason: "Probiotic breakfast bowl" },
+    { group: "bananas_pack", reason: "Quick morning energy" },
+  ],
+};
+
+export function getRecommendationsForCart(
+  items: CartItemInput[],
+  catalog: ProductDTO[],
+  dietaryFilters: DietaryFilter[] = []
+): Array<{ product: ProductDTO; reason: string }> {
+  const productById = new Map(catalog.map((p) => [p.id, p]));
+  const inCartIds = new Set(items.map((i) => i.productId));
+  const inCartGroups = new Set<string>();
+  const activePairings = new Map<string, string>();
+  const hardFilters = dietaryFilters.filter((f) => f !== "Organic Preferred");
+  const preferOrganic = dietaryFilters.includes("Organic Preferred");
+
+  for (const item of items) {
+    const prod = productById.get(item.productId);
+    if (!prod) continue;
+    inCartGroups.add(prod.substitutionGroup);
+    const rules = PAIRING_MAP[prod.pairingGroup] ?? [];
+    for (const r of rules) {
+      if (!activePairings.has(r.group)) {
+        activePairings.set(r.group, r.reason);
+      }
+    }
+  }
+
+  // Default pairings if cart is empty
+  if (activePairings.size === 0) {
+    activePairings.set("olive_oil", "Pantry bestseller");
+    activePairings.set("milk_1l", "Daily kitchen essential");
+    activePairings.set("oats_pack", "High-fiber breakfast staple");
+    activePairings.set("almonds_pack", "Smart healthy snack");
+  }
+
+  const recommendations: Array<{ product: ProductDTO; reason: string }> = [];
+  const usedSubGroups = new Set<string>();
+
+  for (const [subGroup, reason] of activePairings.entries()) {
+    if (inCartGroups.has(subGroup) || usedSubGroups.has(subGroup)) continue;
+
+    const candidates = catalog
+      .filter(
+        (p) =>
+          p.substitutionGroup === subGroup &&
+          !inCartIds.has(p.id) &&
+          matchesDietaryFilters(p, hardFilters)
+      )
+      .sort((a, b) => {
+        if (preferOrganic) {
+          if (a.brandTier === "Premium / Organic" && b.brandTier !== "Premium / Organic")
+            return -1;
+          if (b.brandTier === "Premium / Organic" && a.brandTier !== "Premium / Organic")
+            return 1;
+        }
+        return a.bestPrice - b.bestPrice;
+      });
+
+    if (candidates[0]) {
+      usedSubGroups.add(subGroup);
+      recommendations.push({
+        product: candidates[0],
+        reason,
+      });
+    }
+  }
+
+  return recommendations.slice(0, 6);
+}
