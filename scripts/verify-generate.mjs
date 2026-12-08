@@ -1,0 +1,3 @@
+const base = process.env.BASE_URL ?? "http://localhost:3000";
+const res = await fetch(base + "/api/generate-list", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: "Weekly vegetarian groceries for 2 under 2500" }) });
+const data = await res.json(); console.log("Mode:", data.aiMode, "Items:", data.items?.length); if (!data.items?.length) process.exit(1);
