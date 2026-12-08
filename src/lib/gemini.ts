@@ -67,3 +67,73 @@ Rules:
           responseMimeType: "application/json",
           responseSchema: {
             type: Type.OBJECT,
+            properties: {
+              targetBudget: {
+                type: Type.NUMBER,
+                description: "Target budget in INR extracted from the prompt",
+              },
+              dietaryFilters: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: "Applicable dietary filter flags",
+              },
+              summary: {
+                type: Type.STRING,
+                description: "Concise 1-sentence summary of the generated basket",
+              },
+              items: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    slug: {
+                      type: Type.STRING,
+                      description: "Exact product slug from catalog",
+                    },
+                    quantity: {
+                      type: Type.INTEGER,
+                      description: "Quantity to add (1-4)",
+                    },
+                    reason: {
+                      type: Type.STRING,
+                      description: "Short reason why this item fits the request",
+                    },
+                  },
+                  required: ["slug", "quantity", "reason"],
+                },
+              },
+            },
+            required: ["targetBudget", "dietaryFilters", "summary", "items"],
+          },
+        },
+      });
+
+    const generateWithModelFallback = async () => {
+      const candidateModels = [
+        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-lite",
+      ];
+      let lastErr: unknown = null;
+      for (const modelName of candidateModels) {
+        try {
+          return await callModel(modelName);
+        } catch (e) {
+          lastErr = e;
+          const msg = e instanceof Error ? e.message : String(e);
+          if (msg.includes("404") || msg.includes("NOT_FOUND")) {
+            continue;
+          }
+          throw e;
+        }
+      }
+      throw lastErr;
+    };
+
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Gemini request timed out")), 15000)
+    );
+
+    const response = await Promise.race([
+      generateWithModelFallback(),
+      timeoutPromise,
