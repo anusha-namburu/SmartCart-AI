@@ -49,3 +49,55 @@ export function AIPromptBar({
             Describe what you need — AI builds & prices your basket
           </h1>
         </div>
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          Natural language + budget & dietary constraints
+        </span>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onGenerate();
+        }}
+        className="relative flex flex-col gap-2.5 sm:flex-row"
+      >
+        <div className="relative flex-1">
+          <Sparkles className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500" />
+          <input
+            type="text"
+            value={prompt}
+            onChange={(e) => onPromptChange(e.target.value)}
+            placeholder='e.g. "Weekly vegetarian groceries for 2 under ₹2,500"'
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500 dark:focus:bg-slate-950"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={isGenerating || prompt.trim().length < 2}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isGenerating ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Building Basket...
+            </>
+          ) : (
+            <>
+              Generate Smart Cart
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </form>
+
+      {/* Preset Chips */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Try:
+        </span>
+        {PRESET_PROMPTS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            disabled={isGenerating}
+            onClick={() => {
