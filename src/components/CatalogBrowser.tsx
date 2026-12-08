@@ -119,3 +119,55 @@ export function CatalogBrowser({
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {p.brandTier}
+                    </span>
+                    {bestSp && (
+                      <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                        {formatUnitPrice(bestSp.unitPricePer100, p.packageUnit)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-slate-200/60 pt-2 dark:border-slate-800">
+                <div>
+                  <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                    {formatINR(p.bestPrice)}
+                  </span>
+                  <span className="ml-1 text-[10px] text-slate-400">best</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onAddProduct(p.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition",
+                    inCart
+                      ? "border border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      : "bg-slate-900 text-white hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-emerald-600"
+                  )}
+                >
+                  <Plus className="h-3 w-3" />
+                  {inCart ? "Add +1" : "Add"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {filtered.length > 9 && (
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            {showAll
+              ? "Show fewer items"
+              : `Show all ${filtered.length} matching products`}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
