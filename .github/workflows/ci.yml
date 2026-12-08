@@ -1,0 +1,29 @@
+name: SmartCart AI CI
+on:
+  push:
+    branches: [main, "pr-*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./dev.db"
+      GEMINI_API_KEY: "placeholder"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run full build checks when app files are present
+        run: |
+          if [ -f package.json ] && [ -f package-lock.json ] && [ -f prisma/schema.prisma ] && [ -f tsconfig.json ] && [ -f src/app/page.tsx ]; then
+            npm ci
+            npx prisma generate
+            npx tsc --noEmit
+            npm run lint
+            npm run build
+          else
+            echo "Base application PRs not all merged yet; skipping full build on standalone branch."
+          fi
