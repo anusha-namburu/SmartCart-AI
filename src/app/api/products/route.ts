@@ -25,3 +25,31 @@ export async function GET(req: NextRequest) {
         dietaryFilters
       );
       return NextResponse.json({ substitutions });
+    }
+
+    const hardFilters = dietaryFilters.filter((f) => f !== "Organic Preferred");
+    const filtered = products.filter((p) => {
+      if (category && category !== "All" && p.category !== category) return false;
+      if (hardFilters.length > 0 && !matchesDietaryFilters(p, hardFilters)) {
+        return false;
+      }
+      if (search) {
+        const hay = `${p.name} ${p.brand} ${p.category} ${p.packageSize}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    return NextResponse.json({
+      stores,
+      products: filtered,
+      totalCount: products.length,
+    });
+  } catch (err) {
+    console.error("GET /api/products error:", err);
+    return NextResponse.json(
+      { error: "Failed to load product catalog" },
+      { status: 500 }
+    );
+  }
+}
