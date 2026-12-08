@@ -24,3 +24,30 @@ model Product {
   slug               String       @unique
   name               String
   brand              String
+  brandTier          String
+  category           String
+  packageSize        String
+  packageValue       Float
+  packageUnit        String
+  dietaryTags        String
+  substitutionGroup  String
+  pairingGroup       String
+  isHealthyChoice    Boolean      @default(false)
+  nutritionHighlight String?
+  prices             StorePrice[]
+}
+
+model StorePrice {
+  id              String  @id @default(cuid())
+  storeId         String
+  productId       String
+  price           Float
+  mrp             Float
+  unitPricePer100 Float
+  inStock         Boolean @default(true)
+  store           Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, productId])
+}
+
