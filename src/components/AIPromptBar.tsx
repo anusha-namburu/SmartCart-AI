@@ -101,3 +101,48 @@ export function AIPromptBar({
             type="button"
             disabled={isGenerating}
             onClick={() => {
+              onPromptChange(preset);
+              onGenerate(preset);
+            }}
+            className="rounded-lg border border-slate-200/90 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300"
+          >
+            {preset}
+          </button>
+        ))}
+      </div>
+
+      {/* Dietary Toggles + AI Summary */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 dark:border-slate-800/80">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Dietary:
+          </span>
+          {DIETARY_OPTIONS.map((opt) => {
+            const active = dietaryFilters.includes(opt.label);
+            return (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => onToggleDietaryFilter(opt.label)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-semibold transition",
+                  active
+                    ? "bg-slate-900 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800"
+                )}
+              >
+                {opt.short}
+              </button>
+            );
+          })}
+        </div>
+
+        {aiSummary && (
+          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            {aiSummary}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
