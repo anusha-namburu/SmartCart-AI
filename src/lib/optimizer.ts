@@ -240,3 +240,246 @@ export function optimizeCartForBudget(
 
     trimmedItems.push({
       productId: target.product.id,
+      name: target.product.name,
+      oldQty,
+      newQty,
+      savedAmount: saved,
+      reason:
+        newQty === 0
+          ? `Removed lower-priority ${target.product.category} item to meet ₹${targetBudget} cap`
+          : `Reduced quantity from ${oldQty} to ${newQty} to fit budget`,
+    });
+
+    if (newQty <= 0) {
+      working.splice(trimIndex, 1);
+    } else {
+      working[trimIndex].quantity = newQty;
+    }
+  }
+
+  // Merge duplicate products if bulk/dietary swaps produced two identical items
+  const mergedMap = new Map<string, CartItemInput>();
+  for (const w of working) {
+    const existing = mergedMap.get(w.product.id);
+    if (existing) {
+      existing.quantity += w.quantity;
+    } else {
+      mergedMap.set(w.product.id, {
+        productId: w.product.id,
+        quantity: w.quantity,
+      });
+    }
+  }
+
+  const optimizedTotal = calcTotal();
+  const totalSaved = Math.max(0, originalTotal - optimizedTotal);
+  const withinBudget = optimizedTotal <= targetBudget;
+
+  if (swaps.length > 0) {
+    notes.push(
+      `Swapped ${swaps.length} item${swaps.length > 1 ? "s" : ""} to high-value equivalents without compromising essentials.`
+    );
+  }
+  if (trimmedItems.length > 0) {
+    notes.push(
+      `Adjusted ${trimmedItems.length} discretionary item${trimmedItems.length > 1 ? "s" : ""} to keep your basket under ₹${targetBudget.toLocaleString("en-IN")}.`
+    );
+  }
+  if (swaps.length === 0 && trimmedItems.length === 0) {
+    notes.push(
+      withinBudget
+        ? "Your basket is already optimized and within budget!"
+        : "No cheaper alternatives found in the current catalog."
+    );
+  }
+
+  return {
+    optimizedItems: Array.from(mergedMap.values()),
+    swaps,
+    trimmedItems,
+    originalTotal,
+    optimizedTotal,
+    totalSaved,
+    withinBudget,
+    budget: targetBudget,
+    notes,
+  };
+}
+
+export function compareStoresForCart(
+  items: CartItemInput[],
+  stores: StoreDTO[],
+  catalog: ProductDTO[]
+): StoreComparisonResponse {
+  const productById = new Map(catalog.map((p) => [p.id, p]));
+  const validItems = items
+    .map((item) => ({
+      product: productById.get(item.productId),
+      quantity: item.quantity,
+    }))
+    .filter(
+      (entry): entry is { product: ProductDTO; quantity: number } =>
+        Boolean(entry.product) && entry.quantity > 0
+    );
+
+  const cards: StoreComparisonCard[] = stores.map((store) => {
+    let itemsSubtotal = 0;
+    let mrpTotal = 0;
+    let availableCount = 0;
+    const missingItems: StoreComparisonCard["missingItems"] = [];
+
+    for (const { product, quantity } of validItems) {
+      const storePrice = product.prices.find((p) => p.storeSlug === store.slug);
+      if (storePrice && storePrice.inStock) {
+        itemsSubtotal += storePrice.price * quantity;
+        mrpTotal += storePrice.mrp * quantity;
+        availableCount += 1;
+      } else {
+        // Find best in-stock replacement at THIS store in same substitutionGroup (or category)
+        const sameGroupOptions = catalog
+          .filter(
+            (c) =>
+              c.id !== product.id &&
+              c.substitutionGroup === product.substitutionGroup
+          )
+          .map((c) => ({
+            product: c,
+            sp: c.prices.find((p) => p.storeSlug === store.slug && p.inStock),
+          }))
+          .filter((x) => Boolean(x.sp))
+          .sort((a, b) => a.sp!.price - b.sp!.price);
+
+        const sameCategoryOptions =
+          sameGroupOptions.length > 0
+            ? sameGroupOptions
+            : catalog
+                .filter((c) => c.id !== product.id && c.category === product.category)
+                .map((c) => ({
+                  product: c,
+                  sp: c.prices.find((p) => p.storeSlug === store.slug && p.inStock),
+                }))
+                .filter((x) => Boolean(x.sp))
+                .sort((a, b) => a.sp!.price - b.sp!.price);
+
+        const rep = sameCategoryOptions[0];
+        missingItems.push({
+          productId: product.id,
+          productName: product.name,
+          quantity,
+          replacement: rep
+            ? {
+                productId: rep.product.id,
+                name: rep.product.name,
+                brand: rep.product.brand,
+                brandTier: rep.product.brandTier,
+                packageSize: rep.product.packageSize,
+                price: rep.sp!.price,
+                priceDiff: rep.sp!.price - product.bestPrice,
+              }
+            : null,
+        });
+      }
+    }
+
+    const deliveryFee =
+      itemsSubtotal === 0
+        ? 0
+        : itemsSubtotal >= store.freeDeliveryThreshold
+          ? 0
+          : store.deliveryFee;
+
+    const freeDeliveryRemaining =
+      itemsSubtotal === 0
+        ? store.freeDeliveryThreshold
+        : Math.max(0, store.freeDeliveryThreshold - itemsSubtotal);
+
+    const totalWithDelivery = itemsSubtotal + deliveryFee;
+    const totalSavingsVsMrp = Math.max(0, mrpTotal - itemsSubtotal);
+
+    return {
+      store,
+      itemsSubtotal,
+      deliveryFee,
+      freeDeliveryRemaining,
+      totalWithDelivery,
+      mrpTotal,
+      totalSavingsVsMrp,
+      availableCount,
+      totalRequestedCount: validItems.length,
+      missingItems,
+      isBestSingleStore: false,
+      isCompleteBasket:
+        validItems.length > 0 && availableCount === validItems.length,
+    };
+  });
+
+  // Determine Best Single-Store
+  const completeCards = cards.filter((c) => c.isCompleteBasket);
+  const candidatePool =
+    completeCards.length > 0
+      ? completeCards
+      : [...cards].sort((a, b) => b.availableCount - a.availableCount);
+
+  let bestSingleCard: StoreComparisonCard | null = null;
+  if (validItems.length > 0 && candidatePool.length > 0) {
+    bestSingleCard = candidatePool.reduce((best, curr) => {
+      if (curr.availableCount > best.availableCount && completeCards.length === 0) {
+        return curr;
+      }
+      return curr.totalWithDelivery < best.totalWithDelivery ? curr : best;
+    }, candidatePool[0]);
+    bestSingleCard.isBestSingleStore = true;
+  }
+
+  // Smart Split-Cart calculation
+  const allocations: StoreComparisonResponse["splitCart"]["allocations"] = [];
+  const storeGroupMap = new Map<
+    string,
+    { store: StoreDTO; itemCount: number; subtotal: number }
+  >();
+
+  for (const { product, quantity } of validItems) {
+    const inStockPrices = product.prices.filter((p) => p.inStock);
+    const pool = inStockPrices.length > 0 ? inStockPrices : product.prices;
+    const cheapest = pool.reduce(
+      (min, curr) => (curr.price < min.price ? curr : min),
+      pool[0]
+    );
+    if (!cheapest) continue;
+
+    const lineTotal = cheapest.price * quantity;
+    allocations.push({
+      productId: product.id,
+      productName: product.name,
+      quantity,
+      storeSlug: cheapest.storeSlug,
+      storeName: cheapest.storeName,
+      unitPrice: cheapest.price,
+      lineTotal,
+    });
+
+    const storeObj = stores.find((s) => s.slug === cheapest.storeSlug);
+    if (storeObj) {
+      const current = storeGroupMap.get(storeObj.slug) ?? {
+        store: storeObj,
+        itemCount: 0,
+        subtotal: 0,
+      };
+      current.itemCount += 1;
+      current.subtotal += lineTotal;
+      storeGroupMap.set(storeObj.slug, current);
+    }
+  }
+
+  const splitBreakdowns = Array.from(storeGroupMap.values()).map((g) => {
+    const deliveryFee =
+      g.subtotal >= g.store.freeDeliveryThreshold ? 0 : g.store.deliveryFee;
+    return {
+      storeSlug: g.store.slug,
+      storeName: g.store.name,
+      itemCount: g.itemCount,
+      subtotal: g.subtotal,
+      deliveryFee,
+    };
+  });
+
