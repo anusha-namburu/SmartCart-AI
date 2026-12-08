@@ -31,3 +31,36 @@ export async function POST(req: NextRequest) {
     }
 
     const { stores, products } = await getFullCatalog();
+    const filters = parsed.data.dietaryFilters as DietaryFilter[];
+
+    const optimization = optimizeCartForBudget(
+      parsed.data.items,
+      products,
+      parsed.data.budget,
+      filters
+    );
+
+    const comparison = compareStoresForCart(
+      optimization.optimizedItems,
+      stores,
+      products
+    );
+    const recommendations = getRecommendationsForCart(
+      optimization.optimizedItems,
+      products,
+      filters
+    );
+
+    return NextResponse.json({
+      optimization,
+      comparison,
+      recommendations,
+    });
+  } catch (err) {
+    console.error("POST /api/optimize-cart error:", err);
+    return NextResponse.json(
+      { error: "Failed to optimize cart" },
+      { status: 500 }
+    );
+  }
+}
