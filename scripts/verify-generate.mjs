@@ -1,1 +1,2 @@
 const base = process.env.BASE_URL ?? "http://localhost:3000";
+const res = await fetch(base + "/api/generate-list", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: "Weekly vegetarian groceries for 2 under 2500" }) });
