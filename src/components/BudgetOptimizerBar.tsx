@@ -88,3 +88,94 @@ export function BudgetOptimizerBar({
               <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 dark:border-slate-700 dark:bg-slate-800">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   ₹
+                </span>
+                <input
+                  type="number"
+                  min={200}
+                  max={20000}
+                  step={50}
+                  aria-label="Target budget in rupees"
+                  value={budget}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(n)) {
+                      onBudgetChange(Math.max(100, Math.min(25000, n)));
+                    }
+                  }}
+                  className="w-16 bg-transparent pl-1 text-right font-mono text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <motion.div
+              className={cn(
+                "h-full rounded-full transition-colors duration-300",
+                isOver
+                  ? "bg-gradient-to-r from-amber-500 to-rose-500"
+                  : isNear
+                    ? "bg-amber-500"
+                    : "bg-gradient-to-r from-emerald-500 to-teal-500"
+              )}
+              initial={false}
+              animate={{ width: `${pct}%` }}
+              transition={{ type: "spring", stiffness: 260, damping: 28 }}
+            />
+          </div>
+
+          {/* Slider */}
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] text-slate-400">₹500</span>
+            <input
+              type="range"
+              min={500}
+              max={6000}
+              step={50}
+              aria-label="Budget slider"
+              value={Math.min(6000, Math.max(500, budget))}
+              onChange={(e) => onBudgetChange(Number(e.target.value))}
+              className="smartcart-slider w-full bg-slate-200 dark:bg-slate-700"
+            />
+            <span className="font-mono text-[11px] text-slate-400">₹6,000</span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            disabled={isOptimizing || itemCount === 0}
+            onClick={onOptimize}
+            className={cn(
+              "inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm transition lg:w-auto",
+              isOver
+                ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-700"
+                : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+            )}
+          >
+            {isOptimizing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Optimizing...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                Optimize for Budget
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Optimization Diff Summary */}
+      {lastOptimization && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 dark:border-emerald-900/70 dark:bg-emerald-950/30"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
