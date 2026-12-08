@@ -34,3 +34,40 @@ export async function GET() {
     ? "Key configured"
     : "GEMINI_API_KEY not configured; using Smart Offline Parser";
 
+  if (envStatus.geminiKeyConfigured) {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim() });
+      const probe = ai.models.get({ model: "gemini-2.5-flash" });
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Gemini health check timeout")), 4500)
+      );
+      await Promise.race([probe, timeout]);
+      geminiStatus = "live";
+      geminiDetail = "Connected to gemini-2.5-flash";
+    } catch (err) {
+      geminiStatus = "fallback";
+      geminiDetail =
+        err instanceof Error
+          ? `Gemini unreachable (${err.message}); Smart Offline Parser active`
+          : "Gemini unreachable; Smart Offline Parser active";
+    }
+  }
+
+  return NextResponse.json({
+    ok: dbConnected,
+    timestamp: new Date().toISOString(),
+    env: envStatus,
+    database: {
+      connected: dbConnected,
+      stores: storeCount,
+      products: productCount,
+      savedBaskets: savedBasketCount,
+      error: dbError,
+    },
+    ai: {
+      status: geminiStatus,
+      model: "gemini-2.5-flash",
+      detail: geminiDetail,
+    },
+  });
+}
