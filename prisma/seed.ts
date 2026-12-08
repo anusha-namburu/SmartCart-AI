@@ -1223,3 +1223,529 @@ const PRODUCTS: ProductSeed[] = [
     substitutionGroup: "ghee_pack",
     pairingGroup: "curry",
     prices: {
+      freshmart: { price: 355, mrp: 385 },
+      valuebasket: { price: 339, mrp: 385 },
+      greenleaf: { price: 365, mrp: 390 },
+    },
+  },
+  {
+    slug: "dabur-wild-honey-500g",
+    name: "100% Pure Wild Forest Honey",
+    brand: "Dabur",
+    brandTier: "Popular Brand",
+    category: "Pantry & Oils",
+    packageSize: "500 g",
+    packageValue: 500,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Gluten-Free"],
+    substitutionGroup: "honey_pack",
+    pairingGroup: "oats",
+    prices: {
+      freshmart: { price: 229, mrp: 265 },
+      valuebasket: { price: 209, mrp: 265 },
+      greenleaf: { price: 239, mrp: 270 },
+    },
+  },
+  {
+    slug: "organic-raw-honey-500g",
+    name: "Unprocessed Raw Multiflora Honey",
+    brand: "GreenLeaf Farm",
+    brandTier: "Premium / Organic",
+    category: "Pantry & Oils",
+    packageSize: "500 g",
+    packageValue: 500,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Gluten-Free"],
+    substitutionGroup: "honey_pack",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "NMR tested • Raw enzymes intact",
+    prices: {
+      freshmart: { price: 315, mrp: 360 },
+      valuebasket: { price: 325, mrp: 360 },
+      greenleaf: { price: 279, mrp: 350 },
+    },
+  },
+  {
+    slug: "valuebasket-peanut-butter-340g",
+    name: "Crunchy Roasted Peanut Butter",
+    brand: "ValueBasket Pantry",
+    brandTier: "Store Value",
+    category: "Pantry & Oils",
+    packageSize: "340 g",
+    packageValue: 340,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "High-Protein", "Gluten-Free"],
+    substitutionGroup: "peanut_butter",
+    pairingGroup: "oats",
+    nutritionHighlight: "26g protein / 100g",
+    prices: {
+      freshmart: { price: 119, mrp: 140 },
+      valuebasket: { price: 99, mrp: 135 },
+      greenleaf: { price: 129, mrp: 145 },
+    },
+  },
+  {
+    slug: "pintola-unsweetened-pb-1kg",
+    name: "All-Natural Unsweetened Peanut Butter",
+    brand: "Pintola",
+    brandTier: "Popular Brand",
+    category: "Pantry & Oils",
+    packageSize: "1 kg",
+    packageValue: 1000,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "High-Protein", "Gluten-Free", "Keto"],
+    substitutionGroup: "peanut_butter",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "30g protein / 100g • 100% peanuts • Bulk",
+    prices: {
+      freshmart: { price: 349, mrp: 425 },
+      valuebasket: { price: 319, mrp: 425 },
+      greenleaf: { price: 339, mrp: 425 },
+    },
+  },
+  {
+    slug: "barilla-basilico-pasta-sauce-400g",
+    name: "Basilico Tomato & Basil Sauce",
+    brand: "Barilla",
+    brandTier: "Popular Brand",
+    category: "Pantry & Oils",
+    packageSize: "400 g",
+    packageValue: 400,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free"],
+    substitutionGroup: "pasta_sauce",
+    pairingGroup: "pasta",
+    nutritionHighlight: "No added preservatives",
+    prices: {
+      freshmart: { price: 249, mrp: 285 },
+      valuebasket: { price: 229, mrp: 285 },
+      greenleaf: { price: 259, mrp: 290 },
+    },
+  },
+
+  // ==================== SNACKS & BEVERAGES ====================
+  {
+    slug: "valuebasket-california-almonds-250g",
+    name: "Roasted California Almonds",
+    brand: "ValueBasket Naturals",
+    brandTier: "Store Value",
+    category: "Snacks & Beverages",
+    packageSize: "250 g",
+    packageValue: 250,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "High-Protein", "Gluten-Free", "Keto"],
+    substitutionGroup: "almonds_pack",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "21g protein / 100g • Vitamin E",
+    prices: {
+      freshmart: { price: 229, mrp: 265 },
+      valuebasket: { price: 199, mrp: 255 },
+      greenleaf: { price: 245, mrp: 275 },
+    },
+  },
+  {
+    slug: "happilo-almonds-bulk-500g",
+    name: "100% Natural California Almonds",
+    brand: "Happilo",
+    brandTier: "Popular Brand",
+    category: "Snacks & Beverages",
+    packageSize: "500 g",
+    packageValue: 500,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "High-Protein", "Gluten-Free", "Keto"],
+    substitutionGroup: "almonds_pack",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "500g value pack • Better ₹/100g",
+    prices: {
+      freshmart: { price: 429, mrp: 525 },
+      valuebasket: { price: 389, mrp: 525 },
+      greenleaf: { price: 445, mrp: 530 },
+    },
+  },
+  {
+    slug: "organic-mamra-almonds-250g",
+    name: "Organic Kashmiri Mamra Almonds",
+    brand: "GreenLeaf Select",
+    brandTier: "Premium / Organic",
+    category: "Snacks & Beverages",
+    packageSize: "250 g",
+    packageValue: 250,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "High-Protein", "Gluten-Free", "Keto"],
+    substitutionGroup: "almonds_pack",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "High natural oil content",
+    prices: {
+      freshmart: { price: 449, mrp: 499 },
+      valuebasket: { price: 459, mrp: 510 },
+      greenleaf: { price: 399, mrp: 485 },
+    },
+  },
+  {
+    slug: "valuebasket-almond-milk-1l",
+    name: "Unsweetened Roasted Almond Milk",
+    brand: "ValueBasket Naturals",
+    brandTier: "Store Value",
+    category: "Snacks & Beverages",
+    packageSize: "1 L",
+    packageValue: 1000,
+    packageUnit: "ml",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "almond_milk",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "Zero dairy • 22 kcal / 100ml",
+    prices: {
+      freshmart: { price: 189, mrp: 225 },
+      valuebasket: { price: 169, mrp: 215 },
+      greenleaf: { price: 199, mrp: 230 },
+    },
+  },
+  {
+    slug: "sogood-almond-milk-1l",
+    name: "Unsweetened Plant Almond Beverage",
+    brand: "So Good",
+    brandTier: "Popular Brand",
+    category: "Snacks & Beverages",
+    packageSize: "1 L",
+    packageValue: 1000,
+    packageUnit: "ml",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "almond_milk",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "Fortified with B12 & Calcium",
+    prices: {
+      freshmart: { price: 249, mrp: 285 },
+      valuebasket: { price: 229, mrp: 285 },
+      greenleaf: { price: 235, mrp: 285 },
+    },
+  },
+  {
+    slug: "nescafe-classic-coffee-100g",
+    name: "Classic Instant Coffee Jar",
+    brand: "Nescafe",
+    brandTier: "Store Value",
+    category: "Snacks & Beverages",
+    packageSize: "100 g",
+    packageValue: 100,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "coffee_pack",
+    pairingGroup: "breakfast",
+    prices: {
+      freshmart: { price: 295, mrp: 330 },
+      valuebasket: { price: 275, mrp: 330 },
+      greenleaf: { price: 305, mrp: 335 },
+    },
+  },
+  {
+    slug: "bluetokai-attikan-coffee-250g",
+    name: "Attikan Estate Ground Roast Coffee",
+    brand: "Blue Tokai",
+    brandTier: "Popular Brand",
+    category: "Snacks & Beverages",
+    packageSize: "250 g",
+    packageValue: 250,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "coffee_pack",
+    pairingGroup: "breakfast",
+    isHealthyChoice: true,
+    nutritionHighlight: "Single-estate 100% Arabica",
+    prices: {
+      freshmart: { price: 479, mrp: 540 },
+      valuebasket: { price: 459, mrp: 540 },
+      greenleaf: { price: 449, mrp: 540 },
+    },
+  },
+  {
+    slug: "davidoff-rich-aroma-100g",
+    name: "Rich Aroma Imported Freeze-Dried Coffee",
+    brand: "Davidoff",
+    brandTier: "Premium / Organic",
+    category: "Snacks & Beverages",
+    packageSize: "100 g",
+    packageValue: 100,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "coffee_pack",
+    pairingGroup: "breakfast",
+    prices: {
+      freshmart: { price: 549, mrp: 620 },
+      valuebasket: { price: 519, mrp: 620 },
+      greenleaf: { price: 565, mrp: 630 },
+    },
+  },
+  {
+    slug: "valuebasket-assam-tea-500g",
+    name: "Strong Assam CTC Tea",
+    brand: "ValueBasket Brew",
+    brandTier: "Store Value",
+    category: "Snacks & Beverages",
+    packageSize: "500 g",
+    packageValue: 500,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "tea_pack",
+    pairingGroup: "breakfast",
+    prices: {
+      freshmart: { price: 199, mrp: 225 },
+      valuebasket: { price: 175, mrp: 215 },
+      greenleaf: { price: 215, mrp: 235 },
+    },
+  },
+  {
+    slug: "tatatea-gold-500g",
+    name: "Gold Long-Leaf Assam Tea",
+    brand: "Tata Tea",
+    brandTier: "Popular Brand",
+    category: "Snacks & Beverages",
+    packageSize: "500 g",
+    packageValue: 500,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "tea_pack",
+    pairingGroup: "breakfast",
+    prices: {
+      freshmart: { price: 279, mrp: 315 },
+      valuebasket: { price: 259, mrp: 315 },
+      greenleaf: { price: 289, mrp: 320 },
+    },
+  },
+  {
+    slug: "organic-darjeeling-green-tea-100g",
+    name: "Organic Whole-Leaf Darjeeling Green Tea",
+    brand: "Organic India",
+    brandTier: "Premium / Organic",
+    category: "Snacks & Beverages",
+    packageSize: "100 g",
+    packageValue: 100,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "tea_pack",
+    pairingGroup: "breakfast",
+    isHealthyChoice: true,
+    nutritionHighlight: "Antioxidant catechins • Loose leaf",
+    prices: {
+      freshmart: { price: 239, mrp: 275 },
+      valuebasket: { price: 245, mrp: 275 },
+      greenleaf: { price: 214, mrp: 265 },
+    },
+  },
+  {
+    slug: "amul-dark-chocolate-150g",
+    name: "75% Intense Dark Chocolate",
+    brand: "Amul",
+    brandTier: "Store Value",
+    category: "Snacks & Beverages",
+    packageSize: "150 g",
+    packageValue: 150,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Gluten-Free"],
+    substitutionGroup: "dark_chocolate",
+    pairingGroup: "oats",
+    nutritionHighlight: "Rich cocoa flavanols",
+    prices: {
+      freshmart: { price: 115, mrp: 125 },
+      valuebasket: { price: 105, mrp: 125 },
+      greenleaf: { price: 120, mrp: 130 },
+    },
+  },
+  {
+    slug: "lindt-excellence-85-100g",
+    name: "Excellence 85% Cocoa Dark Bar",
+    brand: "Lindt",
+    brandTier: "Premium / Organic",
+    category: "Snacks & Beverages",
+    packageSize: "100 g",
+    packageValue: 100,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "Vegan", "Gluten-Free", "Keto"],
+    substitutionGroup: "dark_chocolate",
+    pairingGroup: "oats",
+    isHealthyChoice: true,
+    nutritionHighlight: "Ultra-low sugar • 85% cocoa",
+    prices: {
+      freshmart: { price: 375, mrp: 425 },
+      valuebasket: { price: 359, mrp: 425 },
+      greenleaf: { price: 369, mrp: 425 },
+    },
+  },
+  {
+    slug: "yogabar-protein-bar-pack-300g",
+    name: "20g Protein Snack Bars (Pack of 5)",
+    brand: "Yoga Bar",
+    brandTier: "Popular Brand",
+    category: "Snacks & Beverages",
+    packageSize: "300 g",
+    packageValue: 300,
+    packageUnit: "g",
+    dietaryTags: ["Vegetarian", "High-Protein", "Gluten-Free"],
+    substitutionGroup: "protein_snack",
+    pairingGroup: "breakfast",
+    isHealthyChoice: true,
+    nutritionHighlight: "100g total protein • Zero refined sugar",
+    prices: {
+      freshmart: { price: 299, mrp: 350 },
+      valuebasket: { price: 279, mrp: 350 },
+      greenleaf: { price: 289, mrp: 350 },
+    },
+  },
+];
+
+function computeUnitPrice(
+  price: number,
+  packageValue: number,
+  packageUnit: "g" | "ml" | "pcs"
+): number {
+  if (packageUnit === "pcs") {
+    return Math.round((price / packageValue) * 100) / 100;
+  }
+  return Math.round(((price / packageValue) * 100) * 100) / 100;
+}
+
+async function main() {
+  console.log("Seeding SmartCart AI database...");
+
+  // Clear existing catalog while keeping saved baskets if needed, or clean reset for deterministic seed
+  await prisma.storePrice.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.store.deleteMany();
+
+  const storeMap: Record<StoreKey, string> = {
+    freshmart: "",
+    valuebasket: "",
+    greenleaf: "",
+  };
+
+  for (const s of STORES) {
+    const created = await prisma.store.create({
+      data: {
+        slug: s.slug,
+        name: s.name,
+        tagline: s.tagline,
+        deliveryFee: s.deliveryFee,
+        freeDeliveryThreshold: s.freeDeliveryThreshold,
+        deliveryTimeMins: s.deliveryTimeMins,
+        accentColor: s.accentColor,
+      },
+    });
+    if (s.slug.startsWith("freshmart")) storeMap.freshmart = created.id;
+    if (s.slug.startsWith("valuebasket")) storeMap.valuebasket = created.id;
+    if (s.slug.startsWith("greenleaf")) storeMap.greenleaf = created.id;
+  }
+
+  for (const p of PRODUCTS) {
+    const createdProduct = await prisma.product.create({
+      data: {
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand,
+        brandTier: p.brandTier,
+        category: p.category,
+        packageSize: p.packageSize,
+        packageValue: p.packageValue,
+        packageUnit: p.packageUnit,
+        dietaryTags: JSON.stringify(p.dietaryTags),
+        substitutionGroup: p.substitutionGroup,
+        pairingGroup: p.pairingGroup,
+        isHealthyChoice: Boolean(p.isHealthyChoice),
+        nutritionHighlight: p.nutritionHighlight ?? null,
+      },
+    });
+
+    const storeEntries: Array<{ key: StoreKey; storeId: string }> = [
+      { key: "freshmart", storeId: storeMap.freshmart },
+      { key: "valuebasket", storeId: storeMap.valuebasket },
+      { key: "greenleaf", storeId: storeMap.greenleaf },
+    ];
+
+    for (const entry of storeEntries) {
+      const sp = p.prices[entry.key];
+      await prisma.storePrice.create({
+        data: {
+          storeId: entry.storeId,
+          productId: createdProduct.id,
+          price: sp.price,
+          mrp: sp.mrp,
+          unitPricePer100: computeUnitPrice(
+            sp.price,
+            p.packageValue,
+            p.packageUnit
+          ),
+          inStock: sp.inStock ?? true,
+        },
+      });
+    }
+  }
+
+  // Ensure default UserPreference exists
+  await prisma.userPreference.upsert({
+    where: { key: "default" },
+    update: {},
+    create: {
+      key: "default",
+      defaultBudget: 2500,
+      dietaryFiltersJson: "[]",
+      preferredStoreSlug: "valuebasket-superstore",
+      theme: "light",
+    },
+  });
+
+  // Seed one example SavedBasket if none exist
+  const basketCount = await prisma.savedBasket.count();
+  if (basketCount === 0) {
+    const sampleProducts = await prisma.product.findMany({
+      where: {
+        slug: {
+          in: [
+            "valuebasket-toned-milk-1l",
+            "valuebasket-fresh-paneer-200g",
+            "valuebasket-rolled-oats-1kg",
+            "farm-hybrid-tomatoes-1kg",
+            "everyday-red-onions-1kg",
+            "valuebasket-toor-dal-1kg",
+          ],
+        },
+      },
+      include: { prices: true },
+    });
+
+    const sampleItems = sampleProducts.map((prod) => ({
+      productId: prod.id,
+      quantity: 1,
+    }));
+
+    await prisma.savedBasket.create({
+      data: {
+        name: "Weekly Vegetarian Essentials",
+        prompt: "Weekly vegetarian groceries for 2 under ₹2,500",
+        budget: 2500,
+        totalCost: 489,
+        totalSaved: 185,
+        selectedStoreSlug: "valuebasket-superstore",
+        dietaryFiltersJson: JSON.stringify(["Vegetarian Only"]),
+        itemsJson: JSON.stringify(sampleItems),
+      },
+    });
+  }
+
+  console.log(
+    `Seeded ${STORES.length} stores and ${PRODUCTS.length} products successfully!`
+  );
+}
+
+main()
+  .catch((e) => {
+    console.error("Seed error:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
