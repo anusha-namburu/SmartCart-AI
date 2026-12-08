@@ -79,3 +79,39 @@ export async function getFullCatalog(): Promise<{
       isHealthyChoice: p.isHealthyChoice,
       nutritionHighlight: p.nutritionHighlight,
       prices,
+      bestPrice: cheapest ? cheapest.price : 0,
+      bestStoreSlug: cheapest ? cheapest.storeSlug : "",
+      avgPrice,
+    };
+  });
+
+  return { stores, products };
+}
+
+export function matchesDietaryFilters(
+  product: ProductDTO,
+  filters: DietaryFilter[]
+): boolean {
+  for (const f of filters) {
+    if (f === "Vegetarian Only" && !product.dietaryTags.includes("Vegetarian")) {
+      return false;
+    }
+    if (f === "Vegan" && !product.dietaryTags.includes("Vegan")) {
+      return false;
+    }
+    if (f === "High Protein" && !product.dietaryTags.includes("High-Protein")) {
+      return false;
+    }
+    if (f === "Gluten-Free" && !product.dietaryTags.includes("Gluten-Free")) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function getBestUnitPrice(product: ProductDTO): number {
+  const inStock = product.prices.filter((p) => p.inStock);
+  const pool = inStock.length > 0 ? inStock : product.prices;
+  if (pool.length === 0) return 0;
+  return Math.min(...pool.map((p) => p.unitPricePer100));
+}
