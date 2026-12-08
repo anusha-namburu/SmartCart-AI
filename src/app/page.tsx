@@ -63,3 +63,31 @@ export default async function HomePage() {
     budget: b.budget,
     totalCost: b.totalCost,
     totalSaved: b.totalSaved,
+    selectedStoreSlug: b.selectedStoreSlug,
+    dietaryFilters: safeJsonParse<DietaryFilter[]>(b.dietaryFiltersJson, []),
+    items: safeJsonParse<CartItemInput[]>(b.itemsJson, []),
+    createdAt: b.createdAt.toISOString(),
+  }));
+
+  const geminiConfigured = hasConfiguredGeminiKey();
+
+  return (
+    <SmartCartDashboard
+      initialStores={stores}
+      initialProducts={products}
+      initialSavedBaskets={savedBaskets}
+      initialComparison={initialComparison}
+      initialRecommendations={initialRecommendations}
+      initialStarterItems={starterItems}
+      initialAiMode={geminiConfigured ? "gemini" : "fallback"}
+      initialAiDetail={
+        geminiConfigured
+          ? "Configured for gemini-2.5-flash"
+          : "Smart Offline Parser active"
+      }
+      initialBudget={initialBudget}
+      initialDietaryFilters={initialDietaryFilters}
+      initialTheme={initialTheme}
+    />
+  );
+}
