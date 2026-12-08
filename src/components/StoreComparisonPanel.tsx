@@ -228,3 +228,102 @@ export function StoreComparisonPanel({
                 <div className="text-right">
                   <p className="font-mono text-base font-extrabold text-indigo-700 dark:text-indigo-300">
                     {formatINR(comparison.splitCart.total)}
+                  </p>
+                  <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    {comparison.splitCart.deliveryFees === 0
+                      ? "Free Delivery"
+                      : `+${formatINR(comparison.splitCart.deliveryFees)} fees`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/70 pt-2 text-[11px] dark:border-slate-800">
+                <span className="text-slate-500 dark:text-slate-400">
+                  {comparison.splitCart.extraSavingsVsBestSingle > 0
+                    ? `Beats best single store by ${formatINR(comparison.splitCart.extraSavingsVsBestSingle)}`
+                    : comparison.splitCart.extraSavingsVsBestSingle === 0
+                      ? "Matches best single store total"
+                      : `Single-store saves ${formatINR(Math.abs(comparison.splitCart.extraSavingsVsBestSingle))} on delivery`}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowSplitDetails((v) => !v);
+                  }}
+                  className="inline-flex items-center gap-0.5 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  {showSplitDetails ? "Hide split" : "View split"}
+                  {showSplitDetails ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+
+              {showSplitDetails && (
+                <div
+                  className="mt-2.5 space-y-1.5 border-t border-indigo-200/60 pt-2.5 dark:border-indigo-900/50"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {comparison.splitCart.storeBreakdowns.map((b) => (
+                    <div
+                      key={b.storeSlug}
+                      className="flex items-center justify-between text-[11px]"
+                    >
+                      <span className="font-medium text-slate-700 dark:text-slate-200">
+                        {b.storeName} ({b.itemCount} items)
+                      </span>
+                      <span className="font-mono text-slate-600 dark:text-slate-300">
+                        {formatINR(b.subtotal)}
+                        {b.deliveryFee > 0 ? ` + ${formatINR(b.deliveryFee)}` : " (Free del.)"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="grid grid-cols-2 gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={onOpenSaveModal}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Save Basket
+              </button>
+              <button
+                type="button"
+                onClick={onOpenCheckout}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                Checkout Summary
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Quick Store Delivery Legend */}
+      {comparison && (
+        <div className="rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 text-[11px] text-slate-500 dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+            <Truck className="h-3.5 w-3.5 text-emerald-600" />
+            Free Delivery Thresholds
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+            {comparison.stores.map((c) => (
+              <span key={c.store.id}>
+                {c.store.name.split(" ")[0]}: {formatINR(c.store.freeDeliveryThreshold)}+
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
