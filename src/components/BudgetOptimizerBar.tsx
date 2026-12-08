@@ -179,3 +179,81 @@ export function BudgetOptimizerBar({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                <TrendingDown className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-emerald-950 dark:text-emerald-200">
+                  Total Money Saved:{" "}
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                    {formatINR(lastOptimization.totalSaved)}
+                  </span>
+                </p>
+                <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80">
+                  {lastOptimization.notes.join(" ")}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onDismissOptimization}
+              aria-label="Dismiss optimization summary"
+              className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100 hover:text-emerald-900 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {(lastOptimization.swaps.length > 0 ||
+            lastOptimization.trimmedItems.length > 0) && (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {lastOptimization.swaps.map((s, idx) => (
+                <div
+                  key={`${s.fromProductId}-${idx}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/60 bg-white/90 px-3 py-2 text-xs dark:border-emerald-900/50 dark:bg-slate-900/80"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100">
+                      <span className="truncate text-slate-400 line-through">
+                        {s.fromBrand}
+                      </span>
+                      <ArrowRightLeft className="h-3 w-3 shrink-0 text-emerald-600" />
+                      <span className="truncate font-semibold text-emerald-700 dark:text-emerald-400">
+                        {s.toName} ({s.toBrand})
+                      </span>
+                    </div>
+                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                      {s.reason}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                    {s.savedAmount >= 0
+                      ? `-${formatINR(s.savedAmount)}`
+                      : `+${formatINR(Math.abs(s.savedAmount))}`}
+                  </span>
+                </div>
+              ))}
+              {lastOptimization.trimmedItems.map((t, idx) => (
+                <div
+                  key={`${t.productId}-${idx}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-amber-200/70 bg-white/90 px-3 py-2 text-xs dark:border-amber-900/50 dark:bg-slate-900/80"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                      {t.name} ({t.oldQty} → {t.newQty})
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                      {t.reason}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                    -{formatINR(t.savedAmount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+    </section>
+  );
+}
