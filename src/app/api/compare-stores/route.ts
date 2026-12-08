@@ -23,3 +23,29 @@ export async function POST(req: NextRequest) {
     const parsed = CompareSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
+        { error: "Invalid store comparison payload" },
+        { status: 400 }
+      );
+    }
+
+    const { stores, products } = await getFullCatalog();
+    const comparison = compareStoresForCart(
+      parsed.data.items,
+      stores,
+      products
+    );
+    const recommendations = getRecommendationsForCart(
+      parsed.data.items,
+      products,
+      parsed.data.dietaryFilters as DietaryFilter[]
+    );
+
+    return NextResponse.json({ comparison, recommendations });
+  } catch (err) {
+    console.error("POST /api/compare-stores error:", err);
+    return NextResponse.json(
+      { error: "Failed to compare stores" },
+      { status: 500 }
+    );
+  }
+}
