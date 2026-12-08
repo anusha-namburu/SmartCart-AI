@@ -163,3 +163,75 @@ export function SubstitutionDrawer({
                         >
                           {opt.badge}
                         </span>
+                        <span
+                          className={cn(
+                            "font-mono text-xs font-bold",
+                            isSavings
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-amber-600 dark:text-amber-400"
+                          )}
+                        >
+                          {isSavings
+                            ? `-${formatINR(Math.abs(opt.priceDiff))}`
+                            : `+${formatINR(opt.priceDiff)}`}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <ProductAvatar
+                            category={opt.product.category}
+                            slug={opt.product.slug}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                              {opt.product.name}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              {opt.product.brand} • {opt.product.packageSize} •{" "}
+                              {opt.product.brandTier}
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                              {opt.reason}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                            {formatINR(opt.product.bestPrice)}
+                          </p>
+                          {sp && (
+                            <p className="font-mono text-[10px] text-slate-500">
+                              {formatUnitPrice(
+                                sp.unitPricePer100,
+                                opt.product.packageUnit
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onApplySwap(product.id, opt.product.id);
+                          onClose();
+                        }}
+                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        Swap Into Cart
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
