@@ -107,3 +107,112 @@ export function SavedBasketsDrawer({
                 type="submit"
                 disabled={!canSaveCurrent || saving}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {saving ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : savedNotice ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Saved
+                  </>
+                ) : (
+                  "Save"
+                )}
+              </button>
+            </div>
+            {!canSaveCurrent && (
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                Add at least one item to save your basket.
+              </p>
+            )}
+          </form>
+
+          {/* List of Saved Baskets */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Persisted in SQLite
+            </h3>
+
+            {baskets.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400 dark:border-slate-800">
+                No saved baskets yet. Save your current cart above to access it
+                anytime.
+              </p>
+            ) : (
+              baskets.map((b) => (
+                <div
+                  key={b.id}
+                  className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-950/60"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                        {b.name}
+                      </h4>
+                      {b.prompt && (
+                        <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                          “{b.prompt}”
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteBasket(b.id)}
+                      aria-label={`Delete ${b.name}`}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                    <span>
+                      Total:{" "}
+                      <strong className="font-mono text-slate-900 dark:text-white">
+                        {formatINR(b.totalCost)}
+                      </strong>
+                    </span>
+                    <span>•</span>
+                    <span>
+                      Budget:{" "}
+                      <span className="font-mono">{formatINR(b.budget)}</span>
+                    </span>
+                    {b.totalSaved > 0 && (
+                      <>
+                        <span>•</span>
+                        <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                          Saved {formatINR(b.totalSaved)}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                    <span className="text-[11px] text-slate-400">
+                      {b.items.reduce((s, i) => s + i.quantity, 0)} items •{" "}
+                      {new Date(b.createdAt).toLocaleDateString("en-IN", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onLoadBasket(b);
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Load Basket
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
