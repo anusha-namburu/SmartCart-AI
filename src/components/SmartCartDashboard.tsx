@@ -184,3 +184,189 @@ export function SmartCartDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ theme: nextTheme }),
       });
+    } catch {
+      // Non-blocking
+    }
+  };
+
+  const handleGenerate = async (overridePrompt?: string) => {
+    const activePrompt = (overridePrompt ?? prompt).trim();
+    if (activePrompt.length < 2) return;
+
+    setIsGenerating(true);
+    setErrorBanner(null);
+    setLastOptimization(null);
+
+    try {
+      const res = await fetch("/api/generate-list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: activePrompt }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to generate shopping list");
+      }
+
+      setItems(data.items ?? []);
+      if (typeof data.targetBudget === "number") {
+        setBudget(data.targetBudget);
+      }
+      if (Array.isArray(data.dietaryFilters)) {
+        setDietaryFilters(data.dietaryFilters);
+      }
+      if (data.aiMode) {
+        setAiMode(data.aiMode);
+        if (data.fallbackReason) {
+          setAiDetail(data.fallbackReason);
+        }
+      }
+      setAiSummary(data.summary ?? null);
+      if (data.comparison) {
+        setComparison(data.comparison);
+        if (data.comparison.bestSingleStoreSlug) {
+          setSelectedStrategy(data.comparison.bestSingleStoreSlug);
+        }
+      }
+      if (data.recommendations) {
+        setRecommendations(data.recommendations);
+      }
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error ? err.message : "Could not generate shopping list"
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleOptimize = async () => {
+    if (items.length === 0) return;
+    setIsOptimizing(true);
+    setErrorBanner(null);
+
+    try {
+      const res = await fetch("/api/optimize-cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+          budget,
+          dietaryFilters,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to optimize basket");
+      }
+
+      const opt: OptimizationResult = data.optimization;
+      setItems(
+        opt.optimizedItems.map((oi) => ({
+          productId: oi.productId,
+          quantity: oi.quantity,
+        }))
+      );
+      setLastOptimization(opt);
+      if (data.comparison) {
+        setComparison(data.comparison);
+        if (data.comparison.bestSingleStoreSlug) {
+          setSelectedStrategy(data.comparison.bestSingleStoreSlug);
+        }
+      }
+      if (data.recommendations) {
+        setRecommendations(data.recommendations);
+      }
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error ? err.message : "Could not optimize basket"
+      );
+    } finally {
+      setIsOptimizing(false);
+    }
+  };
+
+  const handleToggleDietaryFilter = async (filter: DietaryFilter) => {
+    const exists = dietaryFilters.includes(filter);
+    const next = exists
+      ? dietaryFilters.filter((f) => f !== filter)
+      : [...dietaryFilters, filter];
+    setDietaryFilters(next);
+    refreshComparison(items, next);
+
+    try {
+      await fetch("/api/preferences", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dietaryFilters: next }),
+      });
+    } catch {
+      // Non-blocking
+    }
+  };
+
+  const handleUpdateQuantity = (productId: string, delta: number) => {
+    const next = items
+      .map((item) =>
+        item.productId === productId
+          ? { ...item, quantity: item.quantity + delta }
+          : item
+      )
+      .filter((item) => item.quantity > 0);
+    setItems(next);
+    setLastOptimization(null);
+    refreshComparison(next, dietaryFilters);
+  };
+
+  const handleRemoveItem = (productId: string) => {
+    const next = items.filter((item) => item.productId !== productId);
+    setItems(next);
+    setLastOptimization(null);
+    refreshComparison(next, dietaryFilters);
+  };
+
+  const handleAddProduct = (productId: string) => {
+    const existing = items.find((i) => i.productId === productId);
+    const next = existing
+      ? items.map((i) =>
+          i.productId === productId ? { ...i, quantity: i.quantity + 1 } : i
+        )
+      : [...items, { productId, quantity: 1 }];
+    setItems(next);
+    setLastOptimization(null);
+    refreshComparison(next, dietaryFilters);
+  };
+
+  const handleSwapProduct = (fromProductId: string, toProductId: string) => {
+    const existingFrom = items.find((i) => i.productId === fromProductId);
+    if (!existingFrom) return;
+    const existingTo = items.find((i) => i.productId === toProductId);
+
+    let next: Array<CartItemInput & { reason?: string }>;
+    if (existingTo) {
+      next = items
+        .filter((i) => i.productId !== fromProductId)
+        .map((i) =>
+          i.productId === toProductId
+            ? { ...i, quantity: i.quantity + existingFrom.quantity }
+            : i
+        );
+    } else {
+      next = items.map((i) =>
+        i.productId === fromProductId
+          ? { productId: toProductId, quantity: i.quantity }
+          : i
+      );
+    }
+
+    setItems(next);
+    setLastOptimization(null);
+    refreshComparison(next, dietaryFilters);
+  };
+
+  const handleClearCart = () => {
+    setItems([]);
+    setLastOptimization(null);
