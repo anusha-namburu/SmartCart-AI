@@ -24,3 +24,15 @@
    npx prisma generate
    npx prisma db push
    npx prisma db seed
+   ```
+
+3. **Run in development or production:**
+   ```bash
+   npm run dev
+   # or
+   npm run build
+   npm start
+   ```
+
+4. **Verify health check:**
+   Visit `http://localhost:3000` and `http://localhost:3000/api/health`.
