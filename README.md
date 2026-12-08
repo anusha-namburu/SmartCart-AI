@@ -11,3 +11,16 @@
 - **Persistent SQLite Baskets & Preferences (`/api/baskets`, `/api/preferences`):** Save, reload, and delete optimized baskets and persist theme/dietary settings.
 
 ## Quick Start
+
+1. **Configure `.env`:**
+   ```env
+   DATABASE_URL="file:./dev.db"
+   GEMINI_API_KEY="YOUR_ACTUAL_GEMINI_KEY"
+   ```
+
+2. **Install dependencies & initialize SQLite:**
+   ```bash
+   npm install
+   npx prisma generate
+   npx prisma db push
+   npx prisma db seed
