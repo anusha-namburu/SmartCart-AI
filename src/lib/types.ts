@@ -123,3 +123,58 @@ export interface StoreComparisonCard {
   totalSavingsVsMrp: number;
   availableCount: number;
   totalRequestedCount: number;
+  missingItems: StoreMissingItemAlert[];
+  isBestSingleStore: boolean;
+  isCompleteBasket: boolean;
+}
+
+export interface SplitCartAllocation {
+  productId: string;
+  productName: string;
+  quantity: number;
+  storeSlug: string;
+  storeName: string;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface StoreComparisonResponse {
+  stores: StoreComparisonCard[];
+  bestSingleStoreSlug: string | null;
+  bestSingleStoreTotal: number;
+  splitCart: {
+    itemsSubtotal: number;
+    deliveryFees: number;
+    total: number;
+    extraSavingsVsBestSingle: number;
+    allocations: SplitCartAllocation[];
+    storeBreakdowns: Array<{
+      storeSlug: string;
+      storeName: string;
+      itemCount: number;
+      subtotal: number;
+      deliveryFee: number;
+    }>;
+  };
+}
+
+export interface SubstitutionOption {
+  product: ProductDTO;
+  badge: "Cheaper Store Brand" | "Bulk Value Pack" | "Healthier Option" | "Smart Alternative";
+  priceDiff: number;
+  unitPriceDiffPercent: number;
+  reason: string;
+}
+
+export interface SavedBasketDTO {
+  id: string;
+  name: string;
+  prompt: string | null;
+  budget: number;
+  totalCost: number;
+  totalSaved: number;
+  selectedStoreSlug: string;
+  dietaryFilters: DietaryFilter[];
+  items: CartItemInput[];
+  createdAt: string;
+}
