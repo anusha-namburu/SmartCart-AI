@@ -55,3 +55,60 @@ const CATEGORY_STYLE: Record<
   },
 };
 
+export function ProductAvatar({
+  category,
+  slug = "",
+  size = "md",
+}: ProductAvatarProps) {
+  const style = CATEGORY_STYLE[category] ?? {
+    bg: "bg-slate-100 dark:bg-slate-800",
+    text: "text-slate-600 dark:text-slate-300",
+    ring: "ring-slate-200 dark:ring-slate-700",
+  };
+
+  const sizeClass =
+    size === "sm"
+      ? "h-8 w-8 rounded-lg"
+      : size === "lg"
+        ? "h-12 w-12 rounded-xl"
+        : "h-10 w-10 rounded-xl";
+
+  const iconClass =
+    size === "sm" ? "h-4 w-4" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
+
+  const renderIcon = () => {
+    if (slug.includes("egg")) return <Egg className={iconClass} />;
+    if (slug.includes("spinach") || slug.includes("broccoli") || slug.includes("tofu"))
+      return <Leaf className={iconClass} />;
+    switch (category) {
+      case "Fresh Produce":
+        return <Apple className={iconClass} />;
+      case "Dairy & Eggs":
+        return <Milk className={iconClass} />;
+      case "Grains & Staples":
+        return <Wheat className={iconClass} />;
+      case "Proteins & Meat":
+        return <Beef className={iconClass} />;
+      case "Pantry & Oils":
+        return <Droplets className={iconClass} />;
+      case "Snacks & Beverages":
+        return <Coffee className={iconClass} />;
+      default:
+        return <ShoppingBag className={iconClass} />;
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 items-center justify-center ring-1",
+        sizeClass,
+        style.bg,
+        style.text,
+        style.ring
+      )}
+    >
+      {renderIcon()}
+    </div>
+  );
+}
