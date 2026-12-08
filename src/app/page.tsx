@@ -30,3 +30,36 @@ export default async function HomePage() {
 
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const starterItems = STARTER_SLUGS.map((entry) => {
+    const prod = bySlug.get(entry.slug);
+    return prod
+      ? { productId: prod.id, quantity: entry.quantity, reason: entry.reason }
+      : null;
+  }).filter((x): x is { productId: string; quantity: number; reason: string } =>
+    Boolean(x)
+  );
+
+  const initialBudget = pref?.defaultBudget ?? 2500;
+  const initialDietaryFilters = safeJsonParse<DietaryFilter[]>(
+    pref?.dietaryFiltersJson,
+    []
+  );
+  const initialTheme = pref?.theme === "dark" ? "dark" : "light";
+
+  const initialComparison = compareStoresForCart(
+    starterItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+    stores,
+    products
+  );
+  const initialRecommendations = getRecommendationsForCart(
+    starterItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+    products,
+    initialDietaryFilters
+  );
+
+  const savedBaskets: SavedBasketDTO[] = basketsRaw.map((b) => ({
+    id: b.id,
+    name: b.name,
+    prompt: b.prompt,
+    budget: b.budget,
+    totalCost: b.totalCost,
+    totalSaved: b.totalSaved,
