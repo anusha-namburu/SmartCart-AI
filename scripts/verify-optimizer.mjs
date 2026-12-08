@@ -1,2 +1,3 @@
 const base = process.env.BASE_URL ?? "http://localhost:3000";
 const { products } = await (await fetch(base + "/api/products")).json(); const sample = products.slice(0, 5).map((p) => ({ productId: p.id, quantity: 2 }));
+const opt = await (await fetch(base + "/api/optimize-cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: sample, budget: 500, dietaryFilters: [] }) })).json(); console.log("Saved:", opt.optimization?.totalSaved);
