@@ -1,0 +1,3 @@
+const base = process.env.BASE_URL ?? "http://localhost:3000";
+const { products } = await (await fetch(base + "/api/products")).json(); const sample = products.slice(0, 4).map((p) => ({ productId: p.id, quantity: 1 }));
+const cmp = await (await fetch(base + "/api/compare-stores", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: sample, dietaryFilters: [] }) })).json(); console.log("Best store:", cmp.comparison?.bestSingleStoreSlug);
