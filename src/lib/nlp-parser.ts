@@ -234,3 +234,105 @@ function extractDietaryFilters(prompt: string): DietaryFilter[] {
 export function parsePromptWithLocalNLP(
   prompt: string,
   catalog: ProductDTO[],
+  fallbackReason?: string
+): GeneratedListResult {
+  const lower = prompt.toLowerCase();
+  const targetBudget = extractBudget(prompt);
+  const dietaryFilters = extractDietaryFilters(prompt);
+  const hardFilters = dietaryFilters.filter((f) => f !== "Organic Preferred");
+  const preferOrganic = dietaryFilters.includes("Organic Preferred");
+
+  const chosenBySubGroup = new Map<
+    string,
+    { product: ProductDTO; quantity: number; reason: string }
+  >();
+
+  for (const rule of KEYWORD_TO_SUBGROUPS) {
+    const matched = rule.keywords.some((kw) => lower.includes(kw));
+    if (!matched) continue;
+
+    for (const subGroup of rule.subGroups) {
+      if (chosenBySubGroup.has(subGroup)) continue;
+
+      const candidates = catalog
+        .filter(
+          (p) =>
+            p.substitutionGroup === subGroup &&
+            matchesDietaryFilters(p, hardFilters)
+        )
+        .sort((a, b) => {
+          if (preferOrganic) {
+            if (
+              a.brandTier === "Premium / Organic" &&
+              b.brandTier !== "Premium / Organic"
+            )
+              return -1;
+            if (
+              b.brandTier === "Premium / Organic" &&
+              a.brandTier !== "Premium / Organic"
+            )
+              return 1;
+          }
+          // Default to Popular Brand first so the Budget Optimizer has room to demonstrate Store Value swaps
+          const tierOrder = {
+            "Popular Brand": 0,
+            "Premium / Organic": 1,
+            "Store Value": 2,
+          };
+          return tierOrder[a.brandTier] - tierOrder[b.brandTier];
+        });
+
+      if (candidates[0]) {
+        chosenBySubGroup.set(subGroup, {
+          product: candidates[0],
+          quantity: rule.qty ?? 1,
+          reason: rule.reason,
+        });
+      }
+    }
+  }
+
+  // Ensure a well-rounded baseline basket if prompt is very short/generic
+  if (chosenBySubGroup.size < 4) {
+    const defaultGroups = [
+      "milk_1l",
+      "tomatoes_pack",
+      "onions_pack",
+      "rice_basmati",
+      "toor_dal",
+      "oats_pack",
+      "paneer_pack",
+    ];
+    for (const sg of defaultGroups) {
+      if (chosenBySubGroup.has(sg)) continue;
+      const cand = catalog.find(
+        (p) =>
+          p.substitutionGroup === sg && matchesDietaryFilters(p, hardFilters)
+      );
+      if (cand) {
+        chosenBySubGroup.set(sg, {
+          product: cand,
+          quantity: 1,
+          reason: "Essential grocery staple",
+        });
+      }
+      if (chosenBySubGroup.size >= 7) break;
+    }
+  }
+
+  // Cap at ~10 items so basket is crisp and easy to optimize
+  const entries = Array.from(chosenBySubGroup.values()).slice(0, 10);
+
+  return {
+    items: entries.map((e) => ({
+      productId: e.product.id,
+      quantity: e.quantity,
+      reason: e.reason,
+    })),
+    targetBudget,
+    dietaryFilters,
+    summary: `Built a ${entries.length}-item smart basket targeting ₹${targetBudget.toLocaleString("en-IN")}${dietaryFilters.length ? ` (${dietaryFilters.join(", ")})` : ""}.`,
+    aiMode: "fallback",
+    fallbackReason,
+  };
+}
