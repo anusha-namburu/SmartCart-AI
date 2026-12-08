@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id                    String       @id @default(cuid())
+  slug                  String       @unique
+  name                  String
+  tagline               String
+  deliveryFee           Float
+  freeDeliveryThreshold Float
+  deliveryTimeMins      Int
+  accentColor           String
+  prices                StorePrice[]
+}
+
+model Product {
+  id                 String       @id @default(cuid())
+  slug               String       @unique
+  name               String
+  brand              String
+  brandTier          String
+  category           String
+  packageSize        String
+  packageValue       Float
+  packageUnit        String
+  dietaryTags        String
+  substitutionGroup  String
+  pairingGroup       String
+  isHealthyChoice    Boolean      @default(false)
+  nutritionHighlight String?
+  prices             StorePrice[]
+}
+
+model StorePrice {
+  id              String  @id @default(cuid())
+  storeId         String
+  productId       String
+  price           Float
+  mrp             Float
+  unitPricePer100 Float
+  inStock         Boolean @default(true)
+  store           Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, productId])
+}
+
+model SavedBasket {
+  id                 String   @id @default(cuid())
+  name               String
+  prompt             String?
+  budget             Float
+  totalCost          Float
+  totalSaved         Float
+  selectedStoreSlug  String   @default("best-single")
+  dietaryFiltersJson String   @default("[]")
+  itemsJson          String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  key                String   @unique @default("default")
+  defaultBudget      Float    @default(2500)
+  dietaryFiltersJson String   @default("[]")
+  preferredStoreSlug String   @default("valuebasket-superstore")
+  theme              String   @default("light")
+  updatedAt          DateTime @updatedAt
+}
