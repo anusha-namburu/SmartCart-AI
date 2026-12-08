@@ -137,3 +137,63 @@ Rules:
     const response = await Promise.race([
       generateWithModelFallback(),
       timeoutPromise,
+    ]);
+    const rawText = response.text;
+    if (!rawText) {
+      throw new Error("Empty response from Gemini");
+    }
+
+    const parsed = JSON.parse(rawText) as {
+      targetBudget?: number;
+      dietaryFilters?: string[];
+      summary?: string;
+      items?: Array<{ slug: string; quantity: number; reason: string }>;
+    };
+
+    const bySlug = new Map(catalog.map((p) => [p.slug, p]));
+    const dietaryFilters = (parsed.dietaryFilters ?? []).filter((f): f is DietaryFilter =>
+      ALLOWED_FILTERS.includes(f as DietaryFilter)
+    );
+    const hardFilters = dietaryFilters.filter((f) => f !== "Organic Preferred");
+
+    const validItems: GeneratedListResult["items"] = [];
+    const seenIds = new Set<string>();
+
+    for (const entry of parsed.items ?? []) {
+      const prod = bySlug.get(entry.slug);
+      if (!prod || seenIds.has(prod.id)) continue;
+      if (!matchesDietaryFilters(prod, hardFilters)) continue;
+      seenIds.add(prod.id);
+      validItems.push({
+        productId: prod.id,
+        quantity: Math.max(1, Math.min(6, Math.round(entry.quantity || 1))),
+        reason: entry.reason || "Recommended by Gemini AI",
+      });
+    }
+
+    if (validItems.length === 0) {
+      throw new Error("Gemini returned zero valid catalog items");
+    }
+
+    const targetBudget =
+      typeof parsed.targetBudget === "number" &&
+      parsed.targetBudget >= 200 &&
+      parsed.targetBudget <= 50000
+        ? Math.round(parsed.targetBudget)
+        : 2500;
+
+    return {
+      items: validItems,
+      targetBudget,
+      dietaryFilters,
+      summary:
+        parsed.summary ||
+        `Gemini curated ${validItems.length} items for your request.`,
+      aiMode: "gemini",
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Gemini API error";
+    console.warn("[SmartCart AI] Falling back to local NLP parser:", message);
+    return parsePromptWithLocalNLP(prompt, catalog, message);
+  }
+}
