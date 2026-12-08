@@ -370,3 +370,163 @@ export function SmartCartDashboard({
   const handleClearCart = () => {
     setItems([]);
     setLastOptimization(null);
+    refreshComparison([], dietaryFilters);
+  };
+
+  const handleSaveBasket = async (name: string) => {
+    const totalSaved = lastOptimization?.totalSaved ?? 0;
+    const res = await fetch("/api/baskets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        prompt,
+        budget,
+        totalCost: currentTotal,
+        totalSaved,
+        selectedStoreSlug: selectedStrategy,
+        dietaryFilters,
+        items: items.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+        })),
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data.basket) {
+        setSavedBaskets((prev) => [data.basket, ...prev]);
+      }
+    }
+  };
+
+  const handleLoadBasket = (basket: SavedBasketDTO) => {
+    setItems(basket.items);
+    setBudget(basket.budget);
+    if (basket.prompt) setPrompt(basket.prompt);
+    setDietaryFilters(basket.dietaryFilters);
+    setSelectedStrategy(basket.selectedStoreSlug);
+    setLastOptimization(null);
+    setAiSummary(`Loaded saved basket "${basket.name}"`);
+    refreshComparison(basket.items, basket.dietaryFilters);
+  };
+
+  const handleDeleteBasket = async (id: string) => {
+    const res = await fetch(`/api/baskets/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setSavedBaskets((prev) => prev.filter((b) => b.id !== id));
+    }
+  };
+
+  const subDrawerProduct = subDrawerProductId
+    ? productsById.get(subDrawerProductId) ?? null
+    : null;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
+      <Header
+        aiMode={aiMode}
+        aiDetail={aiDetail}
+        savedCount={savedBaskets.length}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onOpenSaved={() => setSavedDrawerOpen(true)}
+      />
+
+      <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+        {errorBanner && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200">
+            {errorBanner}
+          </div>
+        )}
+
+        <AIPromptBar
+          prompt={prompt}
+          onPromptChange={setPrompt}
+          onGenerate={handleGenerate}
+          isGenerating={isGenerating}
+          aiSummary={aiSummary}
+          dietaryFilters={dietaryFilters}
+          onToggleDietaryFilter={handleToggleDietaryFilter}
+        />
+
+        <BudgetOptimizerBar
+          budget={budget}
+          onBudgetChange={setBudget}
+          currentTotal={currentTotal}
+          itemCount={items.length}
+          onOptimize={handleOptimize}
+          isOptimizing={isOptimizing}
+          lastOptimization={lastOptimization}
+          onDismissOptimization={() => setLastOptimization(null)}
+        />
+
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
+            <CartItemList
+              items={items}
+              productsById={productsById}
+              onUpdateQuantity={handleUpdateQuantity}
+              onRemoveItem={handleRemoveItem}
+              onOpenSubstitutions={(pid) => setSubDrawerProductId(pid)}
+              onClearCart={handleClearCart}
+            />
+
+            <RecommendationsShelf
+              recommendations={recommendations}
+              onAddProduct={handleAddProduct}
+            />
+
+            <CatalogBrowser
+              products={products}
+              dietaryFilters={dietaryFilters}
+              cartProductIds={cartProductIds}
+              onAddProduct={handleAddProduct}
+            />
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-20">
+              <StoreComparisonPanel
+                comparison={comparison}
+                selectedStrategy={selectedStrategy}
+                onSelectStrategy={setSelectedStrategy}
+                onReplaceMissingItem={handleSwapProduct}
+                onOpenCheckout={() => setCheckoutOpen(true)}
+                onOpenSaveModal={() => setSavedDrawerOpen(true)}
+                hasItems={items.length > 0}
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <SubstitutionDrawer
+        product={subDrawerProduct}
+        dietaryFilters={dietaryFilters}
+        onClose={() => setSubDrawerProductId(null)}
+        onApplySwap={handleSwapProduct}
+      />
+
+      <SavedBasketsDrawer
+        open={savedDrawerOpen}
+        baskets={savedBaskets}
+        onClose={() => setSavedDrawerOpen(false)}
+        onSaveCurrent={handleSaveBasket}
+        onLoadBasket={handleLoadBasket}
+        onDeleteBasket={handleDeleteBasket}
+        canSaveCurrent={items.length > 0}
+        currentTotal={currentTotal}
+      />
+
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        comparison={comparison}
+        selectedStrategy={selectedStrategy}
+        optimizationSavings={lastOptimization?.totalSaved ?? 0}
+      />
+    </div>
+  );
+}
