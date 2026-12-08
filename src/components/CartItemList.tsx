@@ -68,3 +68,73 @@ export function CartItemList({
       {resolved.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
+            <ShoppingBasket className="h-6 w-6" />
+          </div>
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Your SmartCart is empty
+          </p>
+          <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+            Use the AI Prompt Bar above or browse the grocery catalog below to
+            start comparing prices across stores.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          {resolved.map(({ product, quantity, reason }) => {
+            const bestSp =
+              product.prices.find((p) => p.storeSlug === product.bestStoreSlug) ??
+              product.prices[0];
+            const lineTotal = product.bestPrice * quantity;
+
+            return (
+              <div
+                key={product.id}
+                className="flex flex-col gap-3 px-4 py-3.5 transition hover:bg-slate-50/70 dark:hover:bg-slate-800/30 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <ProductAvatar
+                    category={product.category}
+                    slug={product.slug}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                        {product.name}
+                      </h3>
+                      <span
+                        className={cn(
+                          "rounded-md px-1.5 py-0.5 text-[10px] font-semibold ring-1",
+                          TIER_BADGE[product.brandTier] ??
+                            "bg-slate-100 text-slate-700 ring-slate-200"
+                        )}
+                      >
+                        {product.brandTier}
+                      </span>
+                    </div>
+
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-medium text-slate-600 dark:text-slate-300">
+                        {product.brand}
+                      </span>
+                      <span>•</span>
+                      <span>{product.packageSize}</span>
+                      {bestSp && (
+                        <>
+                          <span>•</span>
+                          <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                            {formatUnitPrice(
+                              bestSp.unitPricePer100,
+                              product.packageUnit
+                            )}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {(product.nutritionHighlight || reason) && (
+                      <p className="mt-1 truncate text-[11px] text-slate-400 dark:text-slate-500">
+                        {reason ?? product.nutritionHighlight}
+                      </p>
+                    )}
+                  </div>
+                </div>
