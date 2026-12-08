@@ -138,3 +138,63 @@ export function CartItemList({
                     )}
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between gap-3 pl-13 sm:justify-end sm:pl-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSubstitutions(product.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                  >
+                    <ArrowLeftRight className="h-3.5 w-3.5" />
+                    Swap / Save
+                  </button>
+
+                  {/* Quantity stepper */}
+                  <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity(product.id, -1)}
+                      aria-label={`Decrease quantity of ${product.name}`}
+                      className="p-1.5 text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-6 text-center font-mono text-xs font-bold text-slate-900 dark:text-white">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity(product.id, 1)}
+                      aria-label={`Increase quantity of ${product.name}`}
+                      className="p-1.5 text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="min-w-[60px] text-right">
+                    <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                      {formatINR(lineTotal)}
+                    </p>
+                    <p className="font-mono text-[10px] text-slate-400">
+                      {formatINR(product.bestPrice)} ea
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onRemoveItem(product.id)}
+                    aria-label={`Remove ${product.name}`}
+                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
